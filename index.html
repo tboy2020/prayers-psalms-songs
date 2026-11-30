@@ -4,6 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Prayers, Psalms &amp; Songs</title>
+<!-- © 2026 Taiwo Adegoke · All rights reserved. -->
+<meta name="author" content="Taiwo Adegoke">
+<meta name="copyright" content="© 2026 Taiwo Adegoke · All rights reserved.">
 <meta name="description" content="Tap what you're facing — and find the psalm to read, the song to sing, and the prayer to pray. Every prayer, psalm and song of the KJV, for every situation. Works offline.">
 <meta name="theme-color" content="#0f1e33">
 <link rel="manifest" href="manifest.webmanifest">
@@ -11,8 +14,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Prayers & Songs">
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,600;1,9..144,500;1,9..144,600&family=Baloo+2:wght@500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="fonts.css">
 <style>
   :root{
     --navy:#0f1e33; --navy2:#13263f; --card:#17304f; --card2:#1c3a5e;
@@ -280,7 +282,7 @@
     if(q) list=list.filter(function(o){ return (o.s.situation||'').toLowerCase().indexOf(q)>=0 || (o.s.note||'').toLowerCase().indexOf(q)>=0; });
     var tiles=list.map(function(o){ return '<div class="tile" data-sit="'+o.i+'"><span class="emo">'+(o.s.emoji||'🙏')+'</span><span class="lab">'+esc((o.s.situation||'').replace(/^When\s+/i,'').replace(/^you(?:'re| are)?\s+/i,'').replace(/^the\s+/i,'')).replace(/^\w/,function(c){return c.toUpperCase();})+'</span></div>'; }).join('');
     var html='<div class="lead">What are you facing today?</div><div class="verse-top">“Is any afflicted? let him pray. Is any merry? let him sing psalms.” — James 5:13</div><div class="tiles">'+tiles+'</div>'
-      + '<footer>Tap how you feel — find the psalm to read, the song to sing.<br>Glory to God alone · <span class="amhg">AMHG</span></footer>';
+      + '<footer>Tap how you feel — find the psalm to read, the song to sing.<br>Glory to God alone · <span class="amhg">AMHG</span><br>© 2026 Taiwo Adegoke · All rights reserved</footer>';
     view.innerHTML=html;
     view.querySelectorAll('[data-sit]').forEach(function(t){ t.onclick=function(){ state.detail=+t.getAttribute('data-sit'); window.scrollTo(0,0); render(); }; });
   }
@@ -446,7 +448,7 @@
       + '<div class="btitle">'+esc(book)+' '+ch+'</div>'
       + '<button class="breadbtn" id="breadchap">🔊 Read whole chapter</button>'
       + '<div class="bverses">'+verses.map(function(t,i){ var v=i+1; var hl=(b.hl&&v>=b.hl[0]&&v<=b.hl[1])?' hl':''; return '<span class="bv'+hl+'" data-rv="'+v+'"><span class="vn">'+v+'</span>'+esc(t)+'</span> '; }).join('')+'</div>'
-      + '<footer>Tap a verse to hear it · Glory to God alone · <span class="amhg">AMHG</span></footer>';
+      + '<footer>Tap a verse to hear it · Glory to God alone · <span class="amhg">AMHG</span><br>© 2026 Taiwo Adegoke · All rights reserved</footer>';
     view.innerHTML=html;
     document.getElementById('bexit').onclick=bibleBack;
     document.getElementById('bprev').onclick=function(){ gotoAdj(-1); };
@@ -474,5 +476,6 @@
 })();
 </script>
 <script src="install-button.js" defer></script>
+<script src="reminders.js" defer></script>
 </body>
 </html>
