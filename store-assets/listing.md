@@ -72,7 +72,7 @@ Thank you for praying with us. May the Word dwell in you richly.
 - Answer **No** to all content questions → **Everyone** (Apple **4+**).
 
 ## ✅ Before you submit
-- [ ] Fill `[your support email]` in `privacy.html`, host it, paste the URL.
+- [ ] Fill `dealstudio.social@gmail.com` in `privacy.html`, host it, paste the URL.
 - [x] Repo structure: **consolidated** — the Capacitor wrapper now lives in this (`prayers-psalms-songs`) repo, one clean build repo like the others. ✅
 - [ ] Upload 1024 icon + screenshots.
 - [ ] (iOS) fill `codemagic.yaml` `<FILL>` values after creating the App Store Connect record.
