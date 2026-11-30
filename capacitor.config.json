@@ -1,0 +1,10 @@
+{
+  "appId": "com.taiwoadegoke.prayerspsalmssongs",
+  "appName": "Prayers, Psalms & Songs",
+  "webDir": "www",
+  "plugins": {
+    "LocalNotifications": {
+      "presentationOptions": ["banner", "sound"]
+    }
+  }
+}

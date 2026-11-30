@@ -1,0 +1,58 @@
+# Codemagic — build & sign "Prayers, Psalms & Songs" for iOS (SwiftPM, no CocoaPods) and send to TestFlight.
+# Before the first build, in Codemagic do ONE-TIME setup and fill the two <FILL> values below:
+#   1. Team/User settings > Integrations > App Store Connect: add your API key (.p8 + Issuer ID + Key ID)
+#      and give it a NAME. Put that exact name in `integrations.app_store_connect` below.
+#   2. In App Store Connect, create the app record for com.taiwoadegoke.prayerspsalmssongs and copy its numeric
+#      Apple ID into APP_STORE_APP_ID below.
+workflows:
+  ios-prayers-psalms-songs:
+    name: Prayers Psalms Songs iOS (TestFlight)
+    instance_type: mac_mini_m2        # free Codemagic minutes are on M2
+    max_build_duration: 60
+    integrations:
+      app_store_connect: PPS_ASC         # <FILL> must match the API-key integration name you create in Codemagic
+    environment:
+      ios_signing:
+        distribution_type: app_store    # automatic signing
+        bundle_identifier: com.taiwoadegoke.prayerspsalmssongs
+      vars:
+        XCODE_PROJECT: "ios/App/App.xcodeproj"
+        XCODE_SCHEME: "App"
+        APP_STORE_APP_ID: 0000000000    # <FILL> numeric Apple ID from App Store Connect
+      node: 22                          # Capacitor 8 requires Node >= 22
+      xcode: latest                     # Capacitor 8 needs Xcode 26+
+    triggering:
+      events:
+        - push
+      branch_patterns:
+        - pattern: main
+          include: true
+    scripts:
+      - name: Install dependencies
+        script: npm ci
+      - name: Build web layer
+        script: npm run build:web
+      - name: Capacitor sync iOS
+        script: npx cap sync ios
+      - name: Set up code signing (automatic)
+        script: xcode-project use-profiles
+      - name: Increment build number
+        script: |
+          LATEST=$(app-store-connect get-latest-app-store-build-number "$APP_STORE_APP_ID" 2>/dev/null || echo 0)
+          cd ios/App
+          agvtool new-version -all $(($LATEST + 1))
+      - name: Build signed .ipa
+        script: |
+          xcode-project build-ipa \
+            --project "$XCODE_PROJECT" \
+            --scheme "$XCODE_SCHEME"
+    artifacts:
+      - build/ios/ipa/*.ipa
+      - /tmp/xcodebuild_logs/*.log
+    publishing:
+      app_store_connect:
+        auth: integration
+        submit_to_testflight: true
+        beta_groups:
+          - Internal Testers          # create this group in App Store Connect > TestFlight
+        submit_to_app_store: false    # flip to true only for a public App Store release
