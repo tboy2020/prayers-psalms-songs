@@ -65,6 +65,18 @@
   .tile .emo{font-size:26px;line-height:1}
   .tile .lab{font-weight:700;font-size:14px;line-height:1.2}
 
+  /* prayer-cycle steps (Enter -> Cry -> Rise) */
+  .cyclenote{font-family:'Fraunces',serif;font-style:italic;color:var(--gold);text-align:center;font-size:13.5px;margin:4px 6px 14px;opacity:.95}
+  .stephead{display:flex;align-items:center;gap:10px;margin:20px 2px 2px}
+  .stephead .stepnum{flex:none;width:26px;height:26px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:13px;color:#13263f;background:var(--sc)}
+  .stephead .steplab{font-family:'Fraunces',serif;font-weight:600;font-size:16px;color:var(--sci)}
+  .stepsub{color:var(--muted);font-size:12.5px;margin:1px 2px 10px 36px}
+  .stepcards{border-left:2px solid var(--sc);margin-left:12px;padding-left:12px}
+  .step-praise{--sc:var(--gold);--sci:var(--gold-soft)}
+  .step-petition{--sc:#6f9bd6;--sci:#b9d2f2}
+  .step-rejoice{--sc:#56bb8c;--sci:#a7e3c9}
+  .step-other{--sc:#9db4d4;--sci:#c6d6ec}
+
   /* cards */
   .card{background:linear-gradient(170deg,var(--card2),var(--card));border:1px solid var(--line);border-radius:16px;
     padding:14px 15px;box-shadow:var(--shadow);margin-bottom:11px}
@@ -286,17 +298,39 @@
     view.innerHTML=html;
     view.querySelectorAll('[data-sit]').forEach(function(t){ t.onclick=function(){ state.detail=+t.getAttribute('data-sit'); window.scrollTo(0,0); render(); }; });
   }
+  var CYCLE=[
+    {key:'praise',  cls:'step-praise',  icon:'🙌', label:'Enter — praise & thanksgiving', sub:'Come before Him with thanks (Psalm 100:4).', fb:100},
+    {key:'petition',cls:'step-petition',icon:'🙏', label:'Cry — pour out your need',       sub:'Tell Him plainly what you are facing.',   fb:0},
+    {key:'rejoice', cls:'step-rejoice', icon:'🎉', label:'Rise — rejoice in the answer',   sub:'Bless Him as though it is already done.', fb:103}
+  ];
   function vSituationDetail(i){
     var s=D.situations[i]; if(!s){ state.detail=null; return vSituations(); }
     var ps=(s.psalms||[]).map(psalmById).filter(Boolean);
     var sg=(s.songs||[]).map(songByRef).filter(Boolean);
+    var byBeat={praise:[],petition:[],rejoice:[],other:[]};
+    ps.forEach(function(p){ (byBeat[p.beat]||byBeat.other).push(p); });
+    var hasCry=byBeat.petition.length>0;
     var html='<button class="back" id="back">‹ All situations</button>'
       + '<div class="card" style="text-align:center;background:linear-gradient(165deg,#1d3a60,#15294460)"><div style="font-size:34px">'+(s.emoji||'🙏')+'</div>'
       + '<h3 style="font-size:20px;margin:6px 0 4px">'+esc(s.situation||'')+'</h3>'
-      + (s.note?'<div class="when" style="text-align:center">'+esc(s.note)+'</div>':'')+'</div>';
-    if(ps.length){ html+='<div class="sechead"><span>📖 Psalms to read</span><span class="n">'+ps.length+'</span></div>'+ps.map(psalmCard).join(''); }
+      + (s.note?'<div class="when" style="text-align:center">'+esc(s.note)+'</div>':'')+'</div>'
+      + '<div class="cyclenote">Pray it through: praise → petition → rejoicing — the way the Lord taught us (Matthew 6).</div>';
+    var step=0, shown=0;
+    CYCLE.forEach(function(c){
+      var group=byBeat[c.key].slice();
+      if(!group.length && c.fb && hasCry){ var fb=psalmById(c.fb); if(fb) group=[fb]; }
+      if(!group.length) return;
+      step++; shown+=group.length;
+      html+='<div class="stephead '+c.cls+'"><span class="stepnum">'+step+'</span><span class="steplab">'+c.icon+' '+esc(c.label)+'</span></div>'
+        + '<div class="stepsub">'+esc(c.sub)+'</div>'
+        + '<div class="stepcards '+c.cls+'">'+group.map(psalmCard).join('')+'</div>';
+    });
+    if(byBeat.other.length){
+      html+='<div class="stephead step-other"><span class="stepnum">•</span><span class="steplab">📖 Also read &amp; meditate</span></div>'
+        + '<div class="stepcards step-other">'+byBeat.other.map(psalmCard).join('')+'</div>';
+    }
     if(sg.length){ html+='<div class="sechead"><span>🎵 Songs to sing</span><span class="n">'+sg.length+'</span></div>'+sg.map(songCard).join(''); }
-    if(!ps.length&&!sg.length) html+='<div class="empty">—</div>';
+    if(!shown && !byBeat.other.length && !sg.length) html+='<div class="empty">—</div>';
     view.innerHTML=html;
     document.getElementById('back').onclick=function(){ state.detail=null; render(); };
     bindCards();
